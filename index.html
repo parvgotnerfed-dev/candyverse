@@ -1,181 +1,70 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Candyverse · Treasure Hunt</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Candyverse · The Missing Rainbow</title>
+<link rel="preload" href="nunito.woff" as="font" type="font/woff" crossorigin>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Cherry+Bomb+One&display=swap');
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#93ddff;color:#59295c;font:600 17px Fredoka,'Trebuchet MS',sans-serif;user-select:none;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation;transition:scale .15s}
-button:hover{scale:1.05}button:active{scale:.95}button:focus-visible{outline:4px solid #06d5f9}
-#view{position:fixed;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:none}
-#world{position:relative;width:max(100vw,150dvh);height:max(100dvh,53vw);overflow:hidden;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom}
-#world>img{position:absolute;width:100%;height:100%;pointer-events:none;transition:opacity .65s}
-#evening,.night #morning{opacity:0}.night #evening{opacity:1}
-header,nav,footer,.row,.circle,#gems,.tag{display:flex;align-items:center;justify-content:center}
-header{position:fixed;inset:clamp(10px,2.6vh,30px) 2% auto;gap:12px;pointer-events:none}
+@font-face{font-family:Nunito;src:url(nunito.woff);font-weight:700;font-display:swap}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#96ecff;font:700 17px Nunito,sans-serif;color:#533146;--jam:#c23760;--rim:#593046}
+button{color:inherit;font:inherit;cursor:pointer;border:0;padding:0;background:none;touch-action:manipulation;transition:transform .14s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}button:focus-visible{outline:4px solid #28bee3}
+#game{position:fixed;inset:0;touch-action:none}
+[hidden]{display:none!important}
+header,.row,.pill,button{display:flex;align-items:center;justify-content:center;gap:9px}
+header{position:fixed;left:2%;right:2%;top:max(14px,env(safe-area-inset-top));pointer-events:none;gap:10px}
 header>*{pointer-events:auto}
-h1{margin:0 auto 0 0;pointer-events:none;font:1000 clamp(32px,4vw,66px)/1 'Cherry Bomb One','Arial Rounded MT Bold',sans-serif;letter-spacing:-.05em;transform:rotate(-5deg);color:#ff5498;-webkit-text-stroke:.155em white;paint-order:stroke fill;filter:drop-shadow(0 4px #9a3677) drop-shadow(0 3px 4px #81265d55)}
-h1 span{color:#9253dd}
-.cream,dialog{background:#fffbef;border:3px solid #fff;border-radius:32px;box-shadow:0 0 0 2px #843668,0 5px #883068,0 9px 14px #49133640,inset 0 -3px #f8dfdc}
-nav{padding:3px;gap:2px}
-nav button,.pink{padding:9px 17px 10px;border-radius:30px;font-weight:600}
-nav [aria-pressed=true]{background:#ffcf4b;box-shadow:inset 0 -3px #ffa743}
-.night nav [aria-pressed=true]{background:#7955db;color:white;box-shadow:inset 0 -3px #5636a7}
-.circle{height:50px;width:50px}svg{width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-footer{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:9px 11px 11px 20px;gap:18px;max-width:96%;width:max-content}
-.tag{color:#ac4077;gap:6px;font-size:15px}#gems{gap:2px;margin-top:4px}.gem{width:23px;height:23px;filter:grayscale(1);opacity:.29}.got{opacity:1;filter:drop-shadow(0px 2px 0px #cf558b)}
-#task{border-left:2px dashed #efbfd4;padding:0 4px 0 19px;max-width:420px;min-width:300px}
-#label{font-size:13px;letter-spacing:1.4px;color:#c63676;text-transform:uppercase}
-#clue{margin-top:3px;font-size:clamp(17px,1.4vw,21px);line-height:1.16}
-.pink{background:#ff538d;border:2px solid #b62f68;color:white;box-shadow:0 3px #ac3062,inset 0 3px #ffffff60;font-size:18px;text-shadow:0 1px #b82960;white-space:nowrap}
-#toast{pointer-events:none;position:fixed;left:50%;bottom:128px;translate:-50% 0;color:white;border-radius:26px;background:#4b225beb;padding:10px 20px;opacity:0;transition:.25s;text-align:center;width:max-content;max-width:92%}
-#toast.show{opacity:1;translate:-50% -7px}
-.star,#ring,.pop{position:absolute;pointer-events:none;color:#fffadc;text-shadow:0 0 10px #ffbe35;animation:blink 2s infinite alternate}
-.star{font-size:25px}.night .star{color:#fff690}
-@keyframes blink{from{opacity:.05;scale:.3}to{opacity:1;scale:1.2}}
-#ring{translate:-50% -50%;width:100px;height:100px;border:5px solid white;box-shadow:0 0 16px #fe3,inset 0 0 18px #fff300;border-radius:100%;animation:blink .7s infinite alternate}
-.pop{position:fixed;font-size:30px;translate:-50% -50%;animation:fly .85s forwards;z-index:4}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(210deg);opacity:0}}
-dialog{padding:25px 24px 28px;color:inherit;text-align:center;width:min(420px,93vw);overflow:auto;max-height:90dvh}
-dialog::backdrop{background:#34134a80;backdrop-filter:blur(5px)}
-h2{font-size:31px;margin:4px 0;color:#cc3679}p{margin:10px auto 18px;line-height:1.35;font-weight:500}
-#stickers{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0}
-.sticker{aspect-ratio:1;border:3px solid white;outline:2px dashed #f2c5d9;border-radius:50%;background:#ffe4ee center;display:grid;place-items:center;color:#c67899;font-size:23px}
-.sticker.on{outline:2px solid #f190ba;box-shadow:0 4px #cc698d}
-#close{position:absolute;top:7px;right:12px;width:36px;height:36px;font-size:26px}
-#prize{font-size:58px}
-@media(max-width:720px),(max-aspect-ratio:1/1){
-header{gap:7px;inset:12px 10px auto}h1{font-size:clamp(22px,6.8vw,37px)}nav button{font-size:19px;padding:6px 10px}nav span{display:none}.circle{width:42px;height:42px}
-footer{width:min(96%,500px);padding:10px 12px 14px;display:grid;grid-template-columns:1fr auto;border-radius:24px;gap:5px 8px}
-#status{display:flex;gap:10px;align-items:center}#gems{margin:0}.gem{width:17px;height:17px}#task{border:0;min-width:0;padding:0;grid-row:2}
-#hint{grid-column:2;grid-row:1/3;padding:9px;font-size:16px}#label{display:none}#clue{margin:0;font-size:16px}
-#toast{bottom:130px;font-size:15px}
-}
-@media(max-height:550px){header{top:6px}footer{bottom:7px;scale:.83;transform-origin:left bottom}#toast{bottom:85px}#world{height:max(136dvh,53vw);width:max(100vw,235dvh)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.paper,dialog{background:#fffbed;border:3px solid var(--rim);box-shadow:0 4px var(--rim),0 7px 0 #65374a26,inset 0 -4px #f5ddc7;border-radius:26px}
+#where{margin-right:auto;text-align:left;padding:6px 18px 9px 9px;gap:10px;font-size:18px}
+small{display:block;text-transform:uppercase;font-size:11px;color:var(--jam);letter-spacing:1px}
+.circle{border-radius:50%;width:50px;height:50px}
+svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
+#time{padding:3px;gap:1px;border-radius:32px}#time button{border-radius:24px;padding:7px 13px;gap:5px;font-size:15px}
+#day.active{background:#ffdd63;box-shadow:inset 0 -3px #f7af45}#night.active{color:white;background:#8562d1;box-shadow:inset 0 -3px #603caa}
+#count{padding:5px 13px 7px 8px;gap:0}#count canvas{width:34px;height:34px;margin-right:-5px}#num{margin-left:9px}
+#quest{position:fixed;left:2%;bottom:max(18px,env(safe-area-inset-bottom));padding:12px 18px 15px;text-align:left;justify-content:flex-start;max-width:min(430px,96vw);line-height:1.22;gap:14px}
+#quest small{margin-bottom:2px}
+#quest svg{flex-shrink:0;width:32px;height:32px}
+#start{position:fixed;bottom:12%;left:50%;translate:-50% 0;display:grid;gap:12px}
+.action{border:3px solid #632d45;border-radius:36px;box-shadow:0 5px #632d45,inset 0 4px #ffffff63,inset 0 -5px #b7224c69;background:#ff507c;color:white;padding:11px 26px 15px;font-size:19px;letter-spacing:.2px;white-space:nowrap;text-shadow:0 2px #ad2857}
+#play{font-size:clamp(21px,3.4vh,32px);padding:12px 34px 17px}
+#mute{position:fixed;right:2%;top:max(15px,env(safe-area-inset-top))}
+header{right:calc(2% + 60px)}
+#toast{position:fixed;pointer-events:none;top:16%;left:50%;translate:-50% 0;max-width:91%;width:max-content;text-align:center;background:#452849eb;color:white;padding:10px 20px;border-radius:32px;opacity:0;transition:.25s}
+#toast.on{opacity:1}
+dialog{color:inherit;width:min(460px,94vw);padding:24px;text-align:center;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#44255363;backdrop-filter:blur(4px)}
+#talk{width:min(690px,94vw);text-align:left;inset:auto 0 max(22px,env(safe-area-inset-bottom));padding:16px 23px 19px;margin:auto;overflow:visible}
+#talk::backdrop{backdrop-filter:none;background:linear-gradient(#35174200 35%,#37173666)}
+#portrait{position:absolute;top:-56px;left:-4px;background:#fff2c0;border:3px solid var(--rim);border-radius:50%;width:98px;height:98px}
+#speaker{margin-left:82px;background:#ffcd5b;display:inline-block;padding:4px 15px;border-radius:32px;transform:rotate(-2deg);margin-top:-30px}
+p{margin:9px auto 16px;line-height:1.38}#story{font-size:clamp(17px,2.3vh,22px);margin:14px 0 12px}
+#next{margin-left:auto;font-size:17px;padding:8px 22px 12px}
+h2{font-size:28px;letter-spacing:-1px;margin:0 0 9px}
+#close{position:absolute;top:10px;right:10px;border-radius:50%;background:#ffe2da;width:32px;height:32px;font-size:22px}
+#pages{margin:13px 0 4px}#pages button{border:2px solid #f0ceb5;border-radius:16px;padding:8px 14px;width:100%;margin-top:7px;justify-content:flex-start;text-align:left}
+#pages button.current{background:#ffebae;border-color:#c37343}#pages button:disabled{opacity:.55;cursor:default}
+#pages button b{margin-left:auto;font-size:14px}
+#pages button.action{justify-content:center;border-color:var(--rim);margin-top:17px}
+#recipe{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+#recipe button{width:44%;display:grid;place-items:center;justify-content:center;margin:0;background:#fff1cf;font-size:15px;gap:0}
+#recipe canvas{width:66px;height:37px}
+#ingredients{height:117px}#pages canvas.medal{width:43px;height:43px}
+@media(max-width:780px),(max-height:550px){.circle{width:42px;height:42px}header{right:calc(2% + 48px);gap:5px}#time button{padding:4px 6px}#time span,#where small{display:none}#where{padding:5px 10px;font-size:14px}#where svg{display:none}#count canvas{width:25px;height:25px}#count{padding:4px 10px 6px 4px;font-size:15px}#quest{font-size:15px;padding:9px 13px 12px;gap:10px;max-width:min(340px,96%)}#quest svg{width:25px;height:25px}#toast{font-size:14px}#talk{padding:10px 16px 16px}#portrait{width:80px;height:80px;top:-49px}#speaker{margin-left:68px}#story{font-size:16px}}
+@media(max-width:600px){#count{position:absolute;left:0;top:54px}#where{min-height:43px}#quest{bottom:max(16px,env(safe-area-inset-bottom))}#toast{top:19%}#start{bottom:16%}}
+@media(max-height:510px){header,#mute{top:6px}#quest{bottom:9px}#start{bottom:6%}#play{font-size:20px;padding:7px 20px 11px}#talk{bottom:10px}#story{margin:8px 0}#toast{top:21%}#pages{margin:5px 0}dialog{padding:15px}#ingredients{height:74px}}
 </style></head>
 <body>
-<main id="view"><div id="world" role="img" aria-label="Candy island. Swipe to explore and tap the answer to each clue."><img id="morning" src="day.webp" draggable="false" alt=""><img id="evening" src="night.webp" draggable="false" alt=""><div id="ring" hidden></div></div></main>
-<header><h1>Candy<span>verse</span></h1><nav class="cream"><button id="day" aria-label="Day">☀️ <span>Day</span></button><button id="night" aria-label="Night">🌙 <span>Night</span></button></nav>
-<button class="circle cream" id="book" aria-label="Sticker book" title="Sticker book"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="17" height="20" rx="4" fill="#ff97bb"/><path d="M8 2v20M2 8h4M2 16h4"/><path d="M14.5 16Q7 10 12.5 9L14.5 10.4 16.5 9Q22 10 14.5 16" fill="white" stroke-width="1.4"/></svg></button>
-<button class="circle cream" id="sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" fill="#b9a2ff"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></header>
-<footer class="cream"><div id="status"><div class="tag" id="count"></div><div id="gems"></div></div><div id="task" aria-live="polite"><div id="label"></div><div id="clue"></div></div>
-<button class="pink" id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Z" fill="#ffdd62"/><path d="M10 21h4"/></svg> Hint</button></footer>
-<div id="toast" role="status"></div>
-<dialog id="album"><button id="close" aria-label="Close">×</button><div id="prize"></div><h2 id="title"></h2><p id="info"></p><div id="stickers"></div><button id="resume" class="pink"></button></dialog>
-<script>
-const $=id=>document.getElementById(id),world=$('world'),view=$('view'),ring=$('ring'),album=$('album');
-// Each spot uses the illustration's native coordinates.
-const spots=[
-[1110,490,110,99,"Sprout","Tap the little dino with a donut."],
-[675,266,139,108,"Berry cottage","My roof is cream with a berry on top."],
-[1432,412,118,74,"Pizza parasol","Find the cheesy shade over a picnic."],
-[330,545,123,100,"Pip","Who’s pink and cuddling a strawberry?"],
-[710,495,220,76,"Wafer bridge","Cross the cocoa without getting sticky."],
-[1599,382,79,168,"Fizzy pop","My fizz went blue! Look for my straw."],
-[288,272,47,43,"Lemon drop","Find the yellow candy lantern in the tree."],
-[1230,699,105,119,"Flan","Who wears pudding and holds a star?"],
-[1400,228,152,133,"Bun bungalow","Two windows glow above the lettuce."],
-[997,400,48,32,"Mallow","I glow pink, floating closest to the falls."],
-[905,695,161,112,"Heart chest","Tap the treasure chest with a heart lock!"],
-[849,224,38,43,"Pinwheel","Find the tiny windmill between the hills."],
-[433,581,46,55,"Picnic basket","Find Pip’s basket with a pink bow."],
-[595,395,45,38,"Berry cart","Find the little cart full of berries."],
-[376,360,43,49,"Citrus swirl","Find the orange lollipop with a bow."],
-[1090,277,78,87,"Cocoa falls","Where does chocolate tumble over a cliff?"],
-[1438,651,79,40,"Lemon float","Find the left lemon in the soda pond."],
-[153,239,43,41,"Mint drop","Which candy glows blue on the tree?"],
-[900,81,102,78,"Gummy rainbow","Tap the glowing rainbow in the sky."],
-[1528,767,99,60,"Blueberry bunch","Find the blueberries by the soda pond."],
-[460,438,44,41,"Moon mushroom","A purple spotted cap grows near the bridge."]
-];
-let s={mode:0,found:[0,0],muted:false,round:0,won:false},timer,ctx;
-try{Object.assign(s,JSON.parse(localStorage.getItem('candyverse-v1')))}catch{}
-const save=()=>{try{localStorage.setItem('candyverse-v1',JSON.stringify(s))}catch{}};
-const total=()=>s.found[0]+s.found[1],other=()=>s.mode?'Day':'Night';
-function order(m){return Array.from({length:5},(_,i)=>5*m+(i+2*s.round)%5+(s.round%2?11:0))}
-function current(){return total()===10?10:order(s.mode)[s.found[s.mode]]}
-function tone(...notes){
- if(s.muted)return;
- try{ctx??=new AudioContext();ctx.resume();notes.forEach((f,i)=>{
- let a=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.105;
- a.frequency.value=f;a.connect(g).connect(ctx.destination);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.085,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.38);a.start(t);a.stop(t+.4)
- })}catch{}
-}
-function toast(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').classList.add('show');timer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
-function paint(){
- let m=s.mode,n=s.found[m],k=current();ring.hidden=true;
- document.body.classList.toggle('night',!!m);
- ['day','night'].forEach((name,i)=>$(name).setAttribute('aria-pressed',m===i));
- $('waves').setAttribute('d',s.muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
- $('sound').setAttribute('aria-pressed',!s.muted);
- $('count').textContent=(m?'Night':'Day')+'  '+n+'/5';
- $('gems').innerHTML=['#ff5598','#ff9533','#ffcd38','#29d6c5','#ac75ff'].map((c,i)=>'<svg class="gem '+(i<n?'got':'')+'" viewBox="0 0 32 32"><path d="M16 28C12 24 1 18 2 10Q4 0 16 8Q28 0 30 10C31 18 20 25 16 28Z" fill="'+c+'" stroke="#983466"/><path d="M7 13Q7 9 11 10" stroke="white" stroke-width="3"/></svg>').join('');
- $('label').textContent=s.won?'Treasure found':k===10?'Final clue':k==null?'Five hearts found':'Treasure hunt • Clue '+(n+1);
- $('clue').textContent=s.won?'Your sticker book is complete!':k==null?'Switch to '+other()+' for more clues.':spots[k][5];
- $('hint').lastChild.textContent=s.won?' Book':k==null?' '+other():' Hint';save();
-}
-function change(m){if(m===s.mode)return;s.mode=m;tone(...(m?[880,659,523]:[523,659,880]));paint()}
-$('day').onclick=()=>change(0);$('night').onclick=()=>change(1);
-$('sound').onclick=()=>{s.muted=!s.muted;paint();tone(760);toast(s.muted?'Sound off':'Sound on')};
-function center(x,y,behavior='smooth'){view.scrollTo({left:world.offsetWidth*x/1672-innerWidth/2,top:world.offsetHeight*y/941-innerHeight*.46,behavior})}
-function place(el,x,y){el.style.left=x/16.72+'%';el.style.top=y/9.41+'%'}
-$('hint').onclick=()=>{
- if(s.won)return showBook();
- let k=current();if(k==null)return change(1-s.mode);
- let [x,y]=spots[k];center(x,y);place(ring,x,y);ring.hidden=false;tone(784,988);
-};
-// Drag the map with a mouse. Touch uses native scrolling.
-let start=null,moved=false;
-world.onpointerdown=e=>{
- moved=false;
- if(e.pointerType!=='mouse')return;
- world.setPointerCapture(e.pointerId);
- start=[e.clientX+view.scrollLeft,e.clientY+view.scrollTop]
-};
-world.onpointermove=e=>{
- if(!start)return;
- let x=start[0]-e.clientX,y=start[1]-e.clientY;
- if(Math.abs(x-view.scrollLeft)+Math.abs(y-view.scrollTop)>5)moved=true;
- if(moved)view.scrollTo(x,y)
-};
-world.onpointerup=world.onpointercancel=()=>start=null;
-function burst(x,y,good){
- for(let i=0;i<(good?17:3);i++){
- let p=document.createElement('i'),r=good?50+Math.random()*90:26,a=i*2.4;
- p.className='pop';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--x',r*Math.cos(a)+'px');p.style.setProperty('--y',r*Math.sin(a)-30+'px');p.textContent=good?['💗','✨','⭐','🌸'][i%4]:'✦';document.body.append(p);setTimeout(()=>p.remove(),900)
- }
-}
-world.onclick=e=>{
- if(moved)return;
- let rect=world.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*1672,y=(e.clientY-rect.top)/rect.height*941;
- let k=current(),hit=([a,b,w,h])=>Math.abs(x-a)<=w&&Math.abs(y-b)<=h;
- if(s.won)return showBook();
- if(k!=null&&hit(spots[k])){
- burst(e.clientX,e.clientY,true);
- if(k===10){s.won=true;paint();tone(523,659,784,1047,1319,1568);showBook();return}
- s.found[s.mode]++;tone(523,659,784,1047);toast('♥  '+spots[k][4]+' sticker found!');paint();return
- }
- burst(e.clientX,e.clientY,false);tone(310,250);
- if(hit(spots[10]))return toast('🔒  '+total()+'/10 hearts • Find five in each mode');
- if(k==null)return toast('Tap '+other()+' to keep hunting!');
- let friend=[0,3,7].find(i=>hit(spots[i]));
- toast(friend!=null?spots[friend][4]+' says “Try the hint!”':Math.hypot(x-spots[k][0],y-spots[k][1])<205?'So close! Look nearby.':'Keep looking! Tap Hint for a sparkle.');
-};
-function showBook(){
- $('title').textContent=s.won?'Rainbow picnic!':'Sticker book';
- $('prize').textContent=s.won?'👑':'';
- $('info').textContent=s.won?'You opened the heart chest and earned the Candy Crown! Your friends saved you a slice.':'Tap the answer to each clue. Collect five hearts by day and five by night to open the chest. '+total()+'/10 found.';
- $('stickers').replaceChildren();
- for(let m of [0,1])order(m).forEach((k,i)=>{
- let d=document.createElement('div'),[x,y,w,h,name]=spots[k],size=Math.max(w,h)*2.1;
- d.className='sticker';
- if(i>=s.found[m])d.textContent='?';
- else{d.classList.add('on');d.title=name;d.setAttribute('aria-label',name);d.style.backgroundImage='url('+(m?'night':'day')+'.webp)';d.style.backgroundSize=167200/size+'% auto';d.style.backgroundPosition=(x-size/2)*100/(1672-size)+'% '+(y-size/2)*100/(941-size)+'%'}
- $('stickers').append(d)
- });
- $('resume').textContent=s.won?'Play new hunt':'Keep hunting';album.showModal()
-}
-$('resume').onclick=()=>{album.close();if(s.won){s.won=false;s.found=[0,0];s.round++;s.mode=0;paint();center(836,470);toast('Fresh clues!')}};$('close').onclick=()=>album.close();$('book').onclick=showBook;
-for(let i=0;i<42;i++){let p=document.createElement('div');p.className='star';p.textContent='✦';place(p,Math.random()*1672,Math.random()*941);p.style.animationDelay=-Math.random()*4+'s';world.append(p)}
-paint();center(836,470,'instant');if(world.offsetWidth>innerWidth+50)toast('↔ Drag to explore • Tap to search');
-</script></body></html>
+<canvas id="game" aria-label="Candyverse. Tap to walk and interact, or move with arrow keys or WASD and press Space to interact."></canvas>
+<header hidden id="hud">
+<button class="paper" id="where" aria-label="Open travel map"><svg viewBox="0 0 26 26"><path d="M2 6L10 3L17 6L24 3V20L17 23L10 20L2 23Z" fill="#92efc9"/><path d="M10 3V20L17 23V6Z" fill="#ffe193"/></svg><span><small id="chapter"></small><span id="locationName"></span></span></button>
+<button id="count" class="paper" aria-label="Open sweet collection"></button>
+<div class="paper pill" id="time"><button id="day" aria-label="Day"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="6" fill="#ff9c33"/><path d="M13 1v2m0 20v2M1 13h2m20 0h2M5 5l1 1m14 14 1 1m0-16-1 1M6 20l-1 1"/></svg><span>Day</span></button><button id="night" aria-label="Night"><svg viewBox="0 0 26 26"><path d="M21 18A10 10 0 0 1 8 4A10 10 0 1 0 21 18" fill="#ffe379"/><path d="M19 3v6m-3-3h6"/></svg><span>Night</span></button></div>
+</header>
+<button class="paper circle" id="mute" aria-label="Toggle sound"><svg viewBox="0 0 26 26"><path d="M2 10h5l6-6v18l-6-6H2Z" fill="#fb8ea6"/><path id="waves"/></svg></button>
+<div id="start"><button class="action" id="play"><span>Start adventure</span><svg viewBox="0 0 26 26"><path d="M4 13h17m-7-7 7 7-7 7" stroke-width="3.5"/></svg></button></div>
+<button hidden id="quest" class="paper"><svg viewBox="0 0 26 26"><rect x="3" y="2" width="20" height="22" rx="4" fill="#ff94a8"/><path d="M8 3v20M1 9h4M1 17h4"/><path d="M15 17q-9-8-2-8l2 2 2-2q7 0-2 8" fill="#fff" stroke-width="1.5"/></svg><span><small id="task"></small><span id="goal"></span></span></button>
+<div role="status" id="toast"></div>
+<dialog id="talk"><canvas id="portrait" width="200" height="200"></canvas><span id="speaker"></span><p id="story"></p><button id="next" class="action">Next</button></dialog>
+<dialog id="panel"><button id="close" aria-label="Close">×</button><small id="kicker"></small><h2 id="heading"></h2><div id="pages"></div></dialog>
+<script src="art.js"></script><script src="game.js"></script>
+</body></html>
